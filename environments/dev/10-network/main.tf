@@ -20,3 +20,14 @@ module "hub" {
   subnets             = var.hub_subnets
   tags                = var.tags
 }
+
+module "spoke" {
+  source = "../../../modules/vnet"
+
+  name                = "vnet-${var.project}-spoke-${var.environment}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.network.name
+  address_space       = var.spoke_address_space
+  subnets             = var.spoke_subnets
+  tags                = var.tags
+}

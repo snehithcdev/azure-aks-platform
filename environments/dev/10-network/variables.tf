@@ -30,3 +30,15 @@ variable "hub_subnets" {
     address_prefixes = list(string)
   }))
 }
+
+variable "spoke_address_space" {
+  description = "Address ranges for the spoke VNet"
+  type        = list(string)
+}
+
+variable "spoke_subnets" {
+  description = "Spoke subnets. Key = subnet name, value = its address ranges."
+  type = map(object({
+    address_prefixes = list(string)
+  }))
+}
