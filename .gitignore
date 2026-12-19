@@ -5,9 +5,12 @@
 *.tfstate
 *.tfstate.*
 
-# Variable files - may contain secrets or environment-specific values
-*.tfvars
-*.tfvars.json
+# Variable files - environment .tfvars ARE committed (non-secret settings).
+# Only secret or personal override files are ignored.
+*.secret.tfvars
+*.secret.tfvars.json
+*.local.tfvars
+*.local.tfvars.json
 
 # Plan files - can contain sensitive values
 *.tfplan
