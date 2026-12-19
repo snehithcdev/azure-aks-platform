@@ -39,3 +39,8 @@ variable "log_analytics_daily_quota_gb" {
     error_message = "log_analytics_daily_quota_gb must be -1 (no cap) or greater than 0."
   }
 }
+variable "enable_kv_private_endpoint" {
+  description = "Create the Key Vault private endpoint. Set to false to remove it (for example, to save cost in dev)"
+  type        = bool
+  default     = true
+}

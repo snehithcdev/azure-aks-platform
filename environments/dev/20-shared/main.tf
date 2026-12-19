@@ -77,6 +77,7 @@ resource "azurerm_private_dns_zone_virtual_network_link" "kv_spoke" {
 
 # Private endpoint: gives Key Vault a private IP in the spoke's private endpoint subnet
 resource "azurerm_private_endpoint" "kv" {
+  count               = var.enable_kv_private_endpoint ? 1 : 0
   name                = "pe-${azurerm_key_vault.main.name}"
   location            = var.location
   resource_group_name = azurerm_resource_group.shared.name
@@ -94,4 +95,8 @@ resource "azurerm_private_endpoint" "kv" {
     name                 = "default"
     private_dns_zone_ids = [azurerm_private_dns_zone.kv.id]
   }
+}
+moved {
+  from = azurerm_private_endpoint.kv
+  to   = azurerm_private_endpoint.kv[0]
 }
