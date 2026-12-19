@@ -1,0 +1,27 @@
+variable "location" {
+  description = "Azure region for the state resources"
+  type        = string
+  default     = "eastus"
+}
+
+variable "environment" {
+  description = "Environment name, used in resource names and tags"
+  type        = string
+  default     = "dev"
+}
+
+variable "project" {
+  description = "Short project name, used in resource names"
+  type        = string
+  default     = "aksplat"
+}
+
+variable "tags" {
+  description = "Tags applied to every resource"
+  type        = map(string)
+  default = {
+    project    = "azure-aks-platform"
+    managed_by = "terraform"
+    layer      = "00-bootstrap"
+  }
+}
