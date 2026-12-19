@@ -31,3 +31,23 @@ module "spoke" {
   subnets             = var.spoke_subnets
   tags                = var.tags
 }
+
+# Peering: hub -> spoke (lives on the hub VNet)
+resource "azurerm_virtual_network_peering" "hub_to_spoke" {
+  name                         = "peer-hub-to-spoke"
+  resource_group_name          = azurerm_resource_group.network.name
+  virtual_network_name         = module.hub.vnet_name
+  remote_virtual_network_id    = module.spoke.vnet_id
+  allow_virtual_network_access = true
+  allow_forwarded_traffic      = true
+}
+
+# Peering: spoke -> hub (lives on the spoke VNet)
+resource "azurerm_virtual_network_peering" "spoke_to_hub" {
+  name                         = "peer-spoke-to-hub"
+  resource_group_name          = azurerm_resource_group.network.name
+  virtual_network_name         = module.spoke.vnet_name
+  remote_virtual_network_id    = module.hub.vnet_id
+  allow_virtual_network_access = true
+  allow_forwarded_traffic      = true
+}
