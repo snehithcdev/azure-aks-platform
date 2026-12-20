@@ -25,3 +25,9 @@ variable "tags" {
     layer      = "00-bootstrap"
   }
 }
+
+variable "github_repository" {
+  description = "GitHub repository (owner/name) allowed to use the pipeline identities via OIDC."
+  type        = string
+  default     = "snehithcdev/azure-aks-platform"
+}
