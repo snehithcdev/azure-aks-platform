@@ -73,7 +73,7 @@ run "nsg_rules_and_defaults" {
     error_message = "allow-https rule is missing from snet-app."
   }
 
-   assert {
+  assert {
     condition     = length(var.subnets["snet-empty"].nsg_rules) == 0
     error_message = "nsg_rules should default to an empty list when not provided."
   }
