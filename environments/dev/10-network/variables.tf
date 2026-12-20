@@ -25,9 +25,21 @@ variable "hub_address_space" {
 }
 
 variable "hub_subnets" {
-  description = "Hub subnets. Key = subnet name, value = its address ranges."
+  description = "Hub subnets. Key = subnet name. Optional NSG rules and private endpoint network policies."
   type = map(object({
-    address_prefixes = list(string)
+    address_prefixes                  = list(string)
+    private_endpoint_network_policies = optional(string, "Disabled")
+    nsg_rules = optional(list(object({
+      name                       = string
+      priority                   = number
+      direction                  = string
+      access                     = string
+      protocol                   = string
+      source_address_prefix      = string
+      destination_address_prefix = optional(string, "*")
+      source_port_range          = optional(string, "*")
+      destination_port_range     = optional(string, "*")
+    })), [])
   }))
 }
 
@@ -37,8 +49,20 @@ variable "spoke_address_space" {
 }
 
 variable "spoke_subnets" {
-  description = "Spoke subnets. Key = subnet name, value = its address ranges."
+  description = "Spoke subnets. Key = subnet name. Optional NSG rules and private endpoint network policies."
   type = map(object({
-    address_prefixes = list(string)
+    address_prefixes                  = list(string)
+    private_endpoint_network_policies = optional(string, "Disabled")
+    nsg_rules = optional(list(object({
+      name                       = string
+      priority                   = number
+      direction                  = string
+      access                     = string
+      protocol                   = string
+      source_address_prefix      = string
+      destination_address_prefix = optional(string, "*")
+      source_port_range          = optional(string, "*")
+      destination_port_range     = optional(string, "*")
+    })), [])
   }))
 }
