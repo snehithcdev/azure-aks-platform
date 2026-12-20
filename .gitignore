@@ -31,3 +31,4 @@ terraform.rc
 # Editor and OS clutter
 .vscode/
 .DS_Store
+modules/**/.terraform.lock.hcl
