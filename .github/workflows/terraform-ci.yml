@@ -1,0 +1,40 @@
+name: terraform-ci
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: fmt, validate, test
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+
+      - name: Format check
+        run: terraform fmt -check -recursive
+
+      - name: Validate every layer
+        run: |
+          for dir in environments/dev/*/; do
+            echo "::group::validate $dir"
+            terraform -chdir="$dir" init -backend=false -input=false
+            terraform -chdir="$dir" validate
+            echo "::endgroup::"
+          done
+
+      - name: Test vnet module
+        working-directory: modules/vnet
+        run: |
+          terraform init -input=false
+          terraform test
