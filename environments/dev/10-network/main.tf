@@ -51,3 +51,10 @@ resource "azurerm_virtual_network_peering" "spoke_to_hub" {
   allow_virtual_network_access = true
   allow_forwarded_traffic      = true
 }
+# Route table for the spoke. Created manually during an incident, adopted into Terraform via import.
+resource "azurerm_route_table" "spoke" {
+  name                = "rt-${var.project}-spoke-${var.environment}"
+  location            = var.location
+  resource_group_name = azurerm_resource_group.network.name
+  tags                = var.tags
+}
