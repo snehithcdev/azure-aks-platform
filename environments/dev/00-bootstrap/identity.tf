@@ -8,7 +8,7 @@ resource "azurerm_resource_group" "cicd" {
   tags     = var.tags
 }
 
-# --- Plan identity: read-only, used by pull requests ---
+# --- Plan identity: read-only, used by pull requests and scheduled runs on main ---
 resource "azurerm_user_assigned_identity" "github_plan" {
   name                = "id-${var.project}-github-plan-${var.environment}"
   location            = var.location
@@ -22,6 +22,14 @@ resource "azurerm_federated_identity_credential" "github_pull_request" {
   audience                  = ["api://AzureADTokenExchange"]
   issuer                    = "https://token.actions.githubusercontent.com"
   subject                   = "repo:${var.github_repository}:pull_request"
+}
+
+resource "azurerm_federated_identity_credential" "github_main" {
+  name                      = "github-main-branch"
+  user_assigned_identity_id = azurerm_user_assigned_identity.github_plan.id
+  audience                  = ["api://AzureADTokenExchange"]
+  issuer                    = "https://token.actions.githubusercontent.com"
+  subject                   = "repo:${var.github_repository}:ref:refs/heads/main"
 }
 
 resource "azurerm_role_assignment" "plan_reader" {
