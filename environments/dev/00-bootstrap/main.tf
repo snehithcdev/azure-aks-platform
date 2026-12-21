@@ -17,6 +17,11 @@ resource "azurerm_resource_group" "state" {
 
 # Storage account that will hold state for every layer
 resource "azurerm_storage_account" "state" {
+  #checkov:skip=CKV_AZURE_59:GitHub-hosted runners and engineers reach state over the internet; access is Entra ID only, shared keys disabled.
+  #checkov:skip=CKV2_AZURE_33:Same as CKV_AZURE_59; private endpoint requires self-hosted runners (planned for prod).
+  #checkov:skip=CKV_AZURE_206:Dev uses LRS to save cost; versioning and soft delete protect state. GRS/ZRS in prod.
+  #checkov:skip=CKV_AZURE_33:Queue service is not used; this account stores Terraform state blobs only.
+  #checkov:skip=CKV2_AZURE_1:Microsoft-managed keys are sufficient for dev state; customer-managed keys only if required by compliance.
   name                            = "st${var.project}tf${var.environment}${random_string.suffix.result}"
   resource_group_name             = azurerm_resource_group.state.name
   location                        = azurerm_resource_group.state.location
@@ -47,6 +52,7 @@ resource "azurerm_storage_account" "state" {
 
 # Container (folder) where state files live
 resource "azurerm_storage_container" "tfstate" {
+  #checkov:skip=CKV2_AZURE_21:Blob read logging needs Log Analytics, which is created in a later layer. Follow-up item.
   name                  = "tfstate"
   storage_account_id    = azurerm_storage_account.state.id
   container_access_type = "private"
