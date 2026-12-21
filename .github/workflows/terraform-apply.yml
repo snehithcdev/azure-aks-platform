@@ -1,0 +1,57 @@
+name: terraform-apply
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "environments/dev/10-network/**"
+      - "environments/dev/20-shared/**"
+      - "modules/**"
+  workflow_dispatch:
+
+concurrency:
+  group: terraform-apply-dev
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    name: apply (dev)
+    runs-on: ubuntu-latest
+    environment: dev
+
+    permissions:
+      contents: read
+      id-token: write
+
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_APPLY }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Apply 10-network
+        working-directory: environments/dev/10-network
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -no-color -var-file=dev.tfvars -out=tfplan
+          terraform apply -input=false -no-color tfplan
+
+      - name: Apply 20-shared
+        working-directory: environments/dev/20-shared
+        run: |
+          terraform init -input=false
+          terraform plan -input=false -no-color -var-file=dev.tfvars -out=tfplan
+          terraform apply -input=false -no-color tfplan
