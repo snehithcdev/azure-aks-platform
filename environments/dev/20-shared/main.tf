@@ -67,6 +67,13 @@ resource "azurerm_container_registry" "main" {
   tags                = var.tags
 }
 
+# Let the image pipeline push images to this registry (and nothing else)
+resource "azurerm_role_assignment" "acr_push" {
+  scope                = azurerm_container_registry.main.id
+  role_definition_name = "AcrPush"
+  principal_id         = var.acr_push_principal_id
+}
+
 # Let me manage secrets in the vault (data plane)
 resource "azurerm_role_assignment" "kv_admin" {
   scope                = azurerm_key_vault.main.id
