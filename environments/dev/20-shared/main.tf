@@ -49,6 +49,31 @@ resource "azurerm_key_vault" "main" {
   }
 }
 
+# Container registry for application images. Admin user disabled: Entra ID sign-in only.
+resource "azurerm_container_registry" "main" {
+  #checkov:skip=CKV_AZURE_139:Basic tier cannot disable public access (Premium only). Entra ID auth only, admin disabled. Prod: Premium + private endpoint.
+  #checkov:skip=CKV_AZURE_237:Dedicated data endpoints are Premium only. Prod: Premium.
+  #checkov:skip=CKV_AZURE_165:Geo-replication is Premium only; dev runs in a single region.
+  #checkov:skip=CKV_AZURE_233:Zone redundancy is Premium only; not required for dev.
+  #checkov:skip=CKV_AZURE_166:Quarantine is Premium only; images are scanned with Trivy in the pipeline before push.
+  #checkov:skip=CKV_AZURE_164:Content trust/signing is Premium only; image signing planned for prod.
+  #checkov:skip=CKV_AZURE_167:Retention policy is Premium only; dev cleanup via scheduled purge (follow-up).
+  #checkov:skip=CKV_AZURE_163:Registry scanning needs Defender for Containers (paid); Trivy scans every image before push.
+  name                = "acr${var.project}${var.environment}${random_string.kv_suffix.result}"
+  resource_group_name = azurerm_resource_group.shared.name
+  location            = var.location
+  sku                 = "Basic"
+  admin_enabled       = false
+  tags                = var.tags
+}
+
+# Let the image pipeline push images to this registry (and nothing else)
+resource "azurerm_role_assignment" "acr_push" {
+  scope                = azurerm_container_registry.main.id
+  role_definition_name = "AcrPush"
+  principal_id         = var.acr_push_principal_id
+}
+
 # Let me manage secrets in the vault (data plane)
 resource "azurerm_role_assignment" "kv_admin" {
   scope                = azurerm_key_vault.main.id

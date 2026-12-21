@@ -21,3 +21,17 @@ output "key_vault_name" {
   description = "Name of the Key Vault"
   value       = azurerm_key_vault.main.name
 }
+output "acr_name" {
+  description = "Name of the container registry."
+  value       = azurerm_container_registry.main.name
+}
+
+output "acr_login_server" {
+  description = "Login server for pushing and pulling images (e.g. acrname.azurecr.io)."
+  value       = azurerm_container_registry.main.login_server
+}
+
+output "acr_id" {
+  description = "Resource ID of the container registry, used for role assignments."
+  value       = azurerm_container_registry.main.id
+}
