@@ -1,7 +1,3 @@
-locals {
-  name_suffix = "${var.project}-${var.environment}"
-}
-
 # Resource group for all network resources
 resource "azurerm_resource_group" "network" {
   name     = "rg-${var.project}-network-${var.environment}"
