@@ -70,6 +70,22 @@ resource "azurerm_role_assignment" "apply_rbac_admin" {
   scope                = data.azurerm_subscription.current.id
   role_definition_name = "Role Based Access Control Administrator"
   principal_id         = azurerm_user_assigned_identity.github_apply.principal_id
+
+  # The pipeline may only create or delete Key Vault Administrator assignments (never Owner, Contributor, etc.).
+  condition_version = "2.0"
+  condition         = <<-EOT
+    (
+      (!(ActionMatches{'Microsoft.Authorization/roleAssignments/write'}))
+      OR
+      (@Request[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {00482a5a-887f-4fb3-b363-3b7fe8e74483})
+    )
+    AND
+    (
+      (!(ActionMatches{'Microsoft.Authorization/roleAssignments/delete'}))
+      OR
+      (@Resource[Microsoft.Authorization/roleAssignments:RoleDefinitionId] ForAnyOfAnyValues:GuidEquals {00482a5a-887f-4fb3-b363-3b7fe8e74483})
+    )
+  EOT
 }
 
 resource "azurerm_role_assignment" "apply_state" {
