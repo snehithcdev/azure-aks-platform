@@ -27,7 +27,7 @@ variable "tags" {
 }
 
 variable "github_repository" {
-  description = "GitHub repository (owner/name) allowed to use the pipeline identities via OIDC."
+  description = "GitHub repository as it appears in OIDC token subjects: owner@owner_id/repo@repo_id (immutable IDs prevent name-reuse attacks)."
   type        = string
-  default     = "snehithcdev/azure-aks-platform"
+  default     = "snehithcdev@370956905/azure-aks-platform@1502854669"
 }
