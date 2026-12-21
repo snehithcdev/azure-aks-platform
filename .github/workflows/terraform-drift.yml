@@ -1,0 +1,72 @@
+name: terraform-drift
+
+on:
+  schedule:
+    - cron: "17 7 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  drift:
+    name: drift (${{ matrix.layer }})
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [10-network, 20-shared]
+
+    env:
+      ARM_USE_OIDC: "true"
+      ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID_PLAN }}
+      ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+      ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+    defaults:
+      run:
+        working-directory: environments/dev/${{ matrix.layer }}
+
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v4
+
+      - name: Install Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.3
+          terraform_wrapper: false
+
+      - name: Terraform init
+        run: terraform init -input=false
+
+      - name: Check for drift
+        id: plan
+        run: |
+          set +e
+          terraform plan -input=false -no-color -detailed-exitcode -var-file=dev.tfvars > plan.txt
+          code=$?
+          echo "exitcode=$code" >> "$GITHUB_OUTPUT"
+          cat plan.txt
+          if [ "$code" -eq 1 ]; then exit 1; fi
+
+      - name: Open an issue if drift is found
+        if: steps.plan.outputs.exitcode == '2'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "Nightly drift check found differences between Azure and the code in \`${{ matrix.layer }}\`."
+            echo ""
+            echo '```'
+            tail -c 60000 plan.txt
+            echo '```'
+          } > issue.md
+          gh issue create --title "Drift detected: ${{ matrix.layer }} ($(date -u +%F))" --body-file issue.md
+          exit 1
