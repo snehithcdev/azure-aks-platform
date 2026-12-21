@@ -24,6 +24,18 @@ jobs:
       - name: Format check
         run: terraform fmt -check -recursive
 
+      - name: Install TFLint
+        uses: terraform-linters/setup-tflint@v4
+        with:
+          tflint_version: v0.66.0
+
+      - name: TFLint
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          tflint --init
+          tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
+
       - name: Validate every layer
         run: |
           for dir in environments/dev/*/; do
