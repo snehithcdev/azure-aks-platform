@@ -31,7 +31,7 @@ resource "random_string" "kv_suffix" {
 
 # Key Vault for platform secrets
 resource "azurerm_key_vault" "main" {
-    #checkov:skip=CKV_AZURE_110:Lab vault; purge protection off so it can be destroyed and rebuilt. Enabled in prod.
+  #checkov:skip=CKV_AZURE_110:Lab vault; purge protection off so it can be destroyed and rebuilt. Enabled in prod.
   #checkov:skip=CKV_AZURE_42:Same as CKV_AZURE_110; soft delete is on (7 days). Purge protection enabled in prod.
   name                          = "kv-${local.name_suffix}-${random_string.kv_suffix.result}"
   location                      = var.location
