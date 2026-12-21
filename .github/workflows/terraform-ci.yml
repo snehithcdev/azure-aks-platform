@@ -36,6 +36,11 @@ jobs:
           tflint --init
           tflint --recursive --config "$GITHUB_WORKSPACE/.tflint.hcl" --format compact
 
+      - name: Checkov
+        run: |
+          pipx install checkov==3.4.15
+          checkov -d . --framework terraform --quiet --compact
+
       - name: Validate every layer
         run: |
           for dir in environments/dev/*/; do
