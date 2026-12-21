@@ -48,3 +48,8 @@ variable "key_vault_admin_object_id" {
   description = "Entra ID object ID granted Key Vault Administrator. Explicit so the result does not depend on who runs Terraform."
   type        = string
 }
+
+variable "acr_push_principal_id" {
+  description = "Principal ID of the image pipeline identity, granted AcrPush on the registry."
+  type        = string
+}
