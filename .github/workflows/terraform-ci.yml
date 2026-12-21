@@ -38,3 +38,18 @@ jobs:
         run: |
           terraform init -input=false
           terraform test
+
+  plan:
+    name: plan (${{ matrix.layer }})
+    needs: checks
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+
+    strategy:
+      fail-fast: false
+      matrix:
+        layer: [10-network,
