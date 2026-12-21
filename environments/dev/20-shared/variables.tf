@@ -44,3 +44,7 @@ variable "enable_kv_private_endpoint" {
   type        = bool
   default     = true
 }
+variable "key_vault_admin_object_id" {
+  description = "Entra ID object ID granted Key Vault Administrator. Explicit so the result does not depend on who runs Terraform."
+  type        = string
+}

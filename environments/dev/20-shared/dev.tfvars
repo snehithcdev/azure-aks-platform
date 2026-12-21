@@ -11,3 +11,4 @@ tags = {
 
 log_analytics_retention_days = 30
 log_analytics_daily_quota_gb = 1
+key_vault_admin_object_id = "0e5104b1-d21c-4982-ba7d-0bbeffb28a4f"
