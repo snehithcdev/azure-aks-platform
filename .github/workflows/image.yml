@@ -1,0 +1,83 @@
+name: image
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/image.yml"
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - ".github/workflows/image.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  ACR_LOGIN_SERVER: acraksplatdev1uaz.azurecr.io
+  IMAGE_NAME: aksplat-app
+  TRIVY_VERSION: "0.77.0"
+
+jobs:
+  build-scan-push:
+    name: build, scan, push
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set image tag
+        run: echo "IMAGE_TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+
+      - name: Build image
+        run: docker build -t "$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG" app
+
+      - name: Scan image with Trivy
+        run: |
+          docker run --rm \
+            -v /var/run/docker.sock:/var/run/docker.sock \
+            aquasec/trivy:$TRIVY_VERSION image \
+            --severity HIGH,CRITICAL \
+            --ignore-unfixed \
+            --exit-code 1 \
+            --no-progress \
+            "$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG"
+
+      - name: Azure login (OIDC)
+        if: github.event_name != 'pull_request'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID_IMAGES }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          allow-no-subscriptions: true
+
+      - name: Log in to ACR
+        if: github.event_name != 'pull_request'
+        run: |
+          AAD_TOKEN=$(az account get-access-token --query accessToken -o tsv)
+          ACR_TOKEN=$(curl -sS --fail -X POST "https://$ACR_LOGIN_SERVER/oauth2/exchange" \
+            -H "Content-Type: application/x-www-form-urlencoded" \
+            --data-urlencode "grant_type=access_token" \
+            --data-urlencode "service=$ACR_LOGIN_SERVER" \
+            --data-urlencode "tenant=${{ vars.AZURE_TENANT_ID }}" \
+            --data-urlencode "access_token=$AAD_TOKEN" | jq -r .refresh_token)
+          echo "::add-mask::$ACR_TOKEN"
+          echo "$ACR_TOKEN" | docker login "$ACR_LOGIN_SERVER" \
+            --username 00000000-0000-0000-0000-000000000000 --password-stdin
+
+      - name: Push image
+        if: github.event_name != 'pull_request'
+        run: |
+          docker push "$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG"
+          DIGEST=$(docker inspect --format='{{index .RepoDigests 0}}' "$ACR_LOGIN_SERVER/$IMAGE_NAME:$IMAGE_TAG")
+          echo "Pushed: $DIGEST" >> "$GITHUB_STEP_SUMMARY"
