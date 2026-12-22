@@ -1,0 +1,8 @@
+# Overrides for the kind practice cluster (no Gateway API, no metrics-server)
+appEnv: practice
+
+autoscaling:
+  enabled: false
+
+gateway:
+  enabled: false

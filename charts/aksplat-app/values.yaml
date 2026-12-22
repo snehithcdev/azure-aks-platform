@@ -1,0 +1,40 @@
+# Default settings for the aksplat-app chart.
+# Override per environment with -f values-<env>.yaml or --set.
+
+image:
+  repository: aksplat-app        # on AKS: acraksplatdev1uaz.azurecr.io/aksplat-app
+  tag: "0.3.0"
+  pullPolicy: IfNotPresent
+
+appEnv: local                    # goes into the ConfigMap as APP_ENV
+
+containerPort: 8000
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    memory: 128Mi                # no CPU limit on purpose (avoids throttling)
+
+# Used only when autoscaling is turned off
+replicaCount: 2
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  targetCPUUtilizationPercentage: 50
+  scaleDownStabilizationSeconds: 60
+
+networkPolicy:
+  enabled: true
+  allowFromNamespace: gateway    # only this namespace may reach the pods
+
+gateway:
+  enabled: true                  # needs Gateway API CRDs and a Gateway in the cluster
+  name: aksplat-gateway
+  namespace: gateway
+  path: /
