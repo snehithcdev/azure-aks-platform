@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: aksplat-app
+  namespace: aksplat-app
+  labels:
+    app: aksplat-app
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: aksplat-app
+  template:
+    metadata:
+      labels:
+        app: aksplat-app
+    spec:
+      containers:
+        - name: app
+          image: aksplat-app:0.3.0
+          ports:
+            - containerPort: 8000
