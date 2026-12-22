@@ -6,7 +6,6 @@ metadata:
   labels:
     app: aksplat-app
 spec:
-  replicas: 3
   selector:
     matchLabels:
       app: aksplat-app
