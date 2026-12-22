@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: aksplat-app
+  namespace: aksplat-app
+  labels:
+    app: aksplat-app
+spec:
+  type: ClusterIP
+  selector:
+    app: aksplat-app
+  ports:
+    - name: http
+      port: 80
+      targetPort: 8000
