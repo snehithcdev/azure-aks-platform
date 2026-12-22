@@ -1,0 +1,31 @@
+# 1) Default deny: block ALL incoming traffic to every pod in this namespace
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: default-deny-ingress
+  namespace: aksplat-app
+spec:
+  podSelector: {}
+  policyTypes:
+    - Ingress
+---
+# 2) Allow only the Gateway namespace to reach the app pods on port 8000
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: allow-from-gateway
+  namespace: aksplat-app
+spec:
+  podSelector:
+    matchLabels:
+      app: aksplat-app
+  policyTypes:
+    - Ingress
+  ingress:
+    - from:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: gateway
+      ports:
+        - protocol: TCP
+          port: 8000
