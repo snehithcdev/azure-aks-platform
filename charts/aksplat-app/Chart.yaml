@@ -1,0 +1,6 @@
+apiVersion: v2
+name: aksplat-app
+description: Flask demo app for the AKS platform (Deployment, Service, HPA, NetworkPolicy, HTTPRoute)
+type: application
+version: 0.1.0
+appVersion: "0.3.0"
