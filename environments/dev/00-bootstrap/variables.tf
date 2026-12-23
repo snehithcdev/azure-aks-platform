@@ -31,3 +31,9 @@ variable "github_repository" {
   type        = string
   default     = "snehithcdev@370956905/azure-aks-platform@1502854669"
 }
+
+variable "brightstar_repository" {
+  description = "brightstar repo in OIDC subject format: owner@owner_id/repo@repo_id."
+  type        = string
+  default     = "snehithcdev@370956905/brightstar@1507965254"
+}
