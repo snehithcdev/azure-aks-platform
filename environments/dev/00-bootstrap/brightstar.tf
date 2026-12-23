@@ -104,9 +104,11 @@ resource "azurerm_role_assignment" "brightstar_apply_rbac_admin" {
 }
 
 output "brightstar_plan_client_id" {
-  value = azurerm_user_assigned_identity.brightstar_plan.client_id
+  description = "Client ID of the brightstar plan robot (AZURE_CLIENT_ID for PR plans)."
+  value       = azurerm_user_assigned_identity.brightstar_plan.client_id
 }
 
 output "brightstar_apply_client_id" {
-  value = azurerm_user_assigned_identity.brightstar_apply.client_id
+  description = "Client ID of the brightstar apply robot (AZURE_CLIENT_ID for dev applies)."
+  value       = azurerm_user_assigned_identity.brightstar_apply.client_id
 }
